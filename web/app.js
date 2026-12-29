@@ -33,14 +33,41 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var toastTimer = null;
+  var backendMode = "detecting"; // "server" | "browser"
+
+  var backendReady = (function () {
+    if (location.protocol !== "http:" && location.protocol !== "https:") {
+      backendMode = "browser";
+      return Promise.resolve("browser");
+    }
+    if (location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
+      backendMode = "browser";
+      return Promise.resolve("browser");
+    }
+    return fetch("/api/health", { method: "GET" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        backendMode = (d && d.ok) ? "server" : "browser";
+        return backendMode;
+      })
+      .catch(function () {
+        backendMode = "browser";
+        return "browser";
+      });
+  })();
 
   function api(method, path, body) {
-    var opts = { method: method, headers: { "Content-Type": "application/json" } };
-    if (body !== undefined) opts.body = JSON.stringify(body);
-    return fetch(path, opts).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (data) {
-        if (!r.ok) throw new Error(data.error || ("Request failed (" + r.status + ")"));
-        return data;
+    return backendReady.then(function (mode) {
+      if (mode === "browser" && window.AniGapEngine) {
+        return window.AniGapEngine.request(method, path, body);
+      }
+      var opts = { method: method, headers: { "Content-Type": "application/json" } };
+      if (body !== undefined) opts.body = JSON.stringify(body);
+      return fetch(path, opts).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (data) {
+          if (!r.ok) throw new Error(data.error || ("Request failed (" + r.status + ")"));
+          return data;
+        });
       });
     });
   }
@@ -774,13 +801,16 @@
     }
   }
 
-  // Heartbeat so the native .exe knows the window is still open and exits cleanly when closed.
+  // Heartbeat only runs when hosted by the native C# .exe server.
   function startLifecycle() {
-    setInterval(function () {
-      fetch("/api/heartbeat", { method: "POST" }).catch(function () {});
-    }, 3000);
-    window.addEventListener("pagehide", function () {
-      try { navigator.sendBeacon("/api/bye", ""); } catch (e) {}
+    backendReady.then(function (mode) {
+      if (mode !== "server") return;
+      setInterval(function () {
+        fetch("/api/heartbeat", { method: "POST" }).catch(function () {});
+      }, 3000);
+      window.addEventListener("pagehide", function () {
+        try { navigator.sendBeacon("/api/bye", ""); } catch (e) {}
+      });
     });
   }
 

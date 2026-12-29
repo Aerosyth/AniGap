@@ -29,6 +29,7 @@ echo [1/2] Compiling single-file native executable...
   /r:System.Web.Extensions.dll ^
   /resource:"web\index.html",AniGap.index.html ^
   /resource:"web\styles.css",AniGap.styles.css ^
+  /resource:"web\engine.js",AniGap.engine.js ^
   /resource:"web\app.js",AniGap.app.js ^
   /resource:"icon.ico",AniGap.icon.ico ^
   "src\AniGap.cs"

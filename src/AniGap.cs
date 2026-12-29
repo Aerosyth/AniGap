@@ -398,6 +398,12 @@ namespace AniGap
                 WriteResponse(stream, b == null ? 404 : 200, b == null ? "Not Found" : "OK", "application/javascript; charset=utf-8", b);
                 return;
             }
+            if (req.Method == "GET" && p == "/engine.js")
+            {
+                byte[] b = LoadAsset("engine.js", "AniGap.engine.js");
+                WriteResponse(stream, b == null ? 404 : 200, b == null ? "Not Found" : "OK", "application/javascript; charset=utf-8", b);
+                return;
+            }
             if (req.Method == "GET" && p == "/favicon.ico")
             {
                 byte[] b = LoadAsset("icon.ico", "AniGap.icon.ico");
@@ -1680,6 +1686,7 @@ query({0}) {{
             // 3. Embedded web resources exist
             check("Embedded index.html present", LoadAsset("index.html", "AniGap.index.html") != null);
             check("Embedded styles.css present", LoadAsset("styles.css", "AniGap.styles.css") != null);
+            check("Embedded engine.js present", LoadAsset("engine.js", "AniGap.engine.js") != null);
             check("Embedded app.js present", LoadAsset("app.js", "AniGap.app.js") != null);
             check("Embedded icon.ico present", LoadAsset("icon.ico", "AniGap.icon.ico") != null);
 
