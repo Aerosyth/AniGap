@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AniGap v2</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-pink" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-cyan" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <defs>
+              <linearGradient id="agGrad" x1="0" y1="0" x2="32" y2="32">
+                <stop offset="0%" stop-color="#00e5ff" />
+                <stop offset="100%" stop-color="#ff1f9e" />
+              </linearGradient>
+            </defs>
+            <circle cx="16" cy="16" r="13" stroke="url(#agGrad)" stroke-width="2.5" />
+            <path d="M10 21L16 9L22 21M12.3 17.2H19.7" stroke="url(#agGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-row">
+            <h1 class="brand-title">AniGap</h1>
+            <span class="version-pill">v2</span>
+          </div>
+          <p class="brand-sub">Love thy Latina</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="statusPill" class="status-pill hidden" title="Last search telemetry">
+          <span class="status-dot"></span>
+          <span id="statusText">Ready</span>
+        </div>
+
+        <button id="btnPresets" class="icon-btn" title="Saved group presets">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Presets</span>
+        </button>
+
+        <button id="btnHidden" class="icon-btn" title="Dismissed anime list">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+          <span id="hiddenCountBadge">Hidden</span>
+        </button>
+
+        <button id="btnSettings" class="icon-btn" title="Settings & cache">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <main class="workspace">
+      <!-- SIDEBAR CONTROLS -->
+      <aside class="sidebar">
+        <!-- USERS CARD -->
+        <section class="panel panel-pink">
+          <div class="panel-head">
+            <span class="panel-label">ANILIST SQUAD</span>
+            <button id="btnSavePresetInline" class="mini-link" title="Save current usernames & filters as a preset">+ Save Preset</button>
+          </div>
+          <div class="user-list" id="userInputs">
+            <div class="user-slot" data-slot="0">
+              <div class="user-avatar" id="avatar-0">1</div>
+              <input id="user-0" type="text" placeholder="Username 1 (required)" autocomplete="off" spellcheck="false" />
+              <button class="clear-btn" data-clear="0" title="Clear">&times;</button>
+            </div>
+            <div class="user-slot" data-slot="1">
+              <div class="user-avatar optional" id="avatar-1">2</div>
+              <input id="user-1" type="text" placeholder="Username 2 (optional)" autocomplete="off" spellcheck="false" />
+              <button class="clear-btn" data-clear="1" title="Clear">&times;</button>
+            </div>
+            <div class="user-slot" data-slot="2">
+              <div class="user-avatar optional" id="avatar-2">3</div>
+              <input id="user-2" type="text" placeholder="Username 3 (optional)" autocomplete="off" spellcheck="false" />
+              <button class="clear-btn" data-clear="2" title="Clear">&times;</button>
+            </div>
+            <div class="user-slot" data-slot="3">
+              <div class="user-avatar optional" id="avatar-3">4</div>
+              <input id="user-3" type="text" placeholder="Username 4 (optional)" autocomplete="off" spellcheck="false" />
+              <button class="clear-btn" data-clear="3" title="Clear">&times;</button>
+            </div>
+          </div>
+          <div id="userStatsBar" class="user-stats-bar hidden"></div>
+        </section>
+
+        <!-- MODE & FORMAT -->
+        <section class="panel panel-purple">
+          <div class="field-group">
+            <span class="panel-label">SEARCH MODE</span>
+            <div class="segmented" id="modeControl">
+              <button class="seg-btn active" data-mode="discover" title="Find highly-rated unwatched anime">Discover</button>
+              <button class="seg-btn" data-mode="sequels_only" title="Instant graph scan of ready next seasons">Next Seasons</button>
+              <button class="seg-btn" data-mode="shared_planning" title="Find anime already on your Planning lists">Shared PTW</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="panel-label">FORMAT</span>
+            <div class="pill-row" id="formatControl">
+              <button class="pill-btn" data-fmt="TV">TV</button>
+              <button class="pill-btn" data-fmt="OVA">OVA</button>
+              <button class="pill-btn active" data-fmt="TV+OVA">TV+OVA</button>
+              <button class="pill-btn" data-fmt="MOVIE">MOVIE</button>
+              <button class="pill-btn" data-fmt="ALL">ALL</button>
+            </div>
+          </div>
+
+          <div class="toggle-row" id="includeSequelsRow">
+            <label class="switch">
+              <input type="checkbox" id="chkIncludeSequels" />
+              <span class="slider"></span>
+            </label>
+            <span class="toggle-label">Include ready next seasons</span>
+          </div>
+
+          <div class="toggle-row" id="forceRefreshRow">
+            <label class="switch">
+              <input type="checkbox" id="chkBypassCache" />
+              <span class="slider slider-cyan"></span>
+            </label>
+            <span class="toggle-label">Fresh fetch (skip local cache)</span>
+          </div>
+        </section>
+
+        <!-- FILTERS -->
+        <section class="panel panel-cyan">
+          <div class="panel-head">
+            <span class="panel-label">FILTERS</span>
+            <button id="btnResetFilters" class="mini-link">Reset</button>
+          </div>
+          <div class="filter-grid">
+            <label class="filter-field">
+              <span>MAX EPS</span>
+              <input id="inpMaxEps" type="number" min="1" max="2000" value="14" />
+            </label>
+            <label class="filter-field">
+              <span>MIN EPS</span>
+              <input id="inpMinEps" type="number" min="0" max="2000" placeholder="Any" />
+            </label>
+            <label class="filter-field">
+              <span>LIMIT</span>
+              <input id="inpLimit" type="number" min="1" max="100" value="20" />
+            </label>
+            <label class="filter-field">
+              <span>MIN SCORE</span>
+              <input id="inpMinScore" type="number" min="0" max="100" placeholder="Any" />
+            </label>
+            <label class="filter-field">
+              <span>MIN YEAR</span>
+              <input id="inpMinYear" type="number" min="1940" max="2035" placeholder="Any" />
+            </label>
+            <label class="filter-field">
+              <span>MAX YEAR</span>
+              <input id="inpMaxYear" type="number" min="1940" max="2035" placeholder="Any" />
+            </label>
+          </div>
+
+          <div class="filter-field full-span">
+            <span>API SORT</span>
+            <select id="selSort">
+              <option value="SCORE_DESC">Highest Score</option>
+              <option value="POPULARITY_DESC">Most Popular</option>
+              <option value="TRENDING_DESC">Trending</option>
+              <option value="START_DATE_DESC">Newest First</option>
+              <option value="START_DATE">Oldest First</option>
+              <option value="EPISODES">Shortest First</option>
+            </select>
+          </div>
+
+          <!-- GENRE DRAWER -->
+          <div class="genre-section">
+            <button id="btnToggleGenres" class="drawer-btn" type="button">
+              <span>GENRES <small id="genreSummary" class="muted">(Any)</small></span>
+              <svg class="chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div id="genreDrawer" class="genre-drawer hidden">
+              <p class="genre-hint">Click once to <b class="txt-cyan">include</b>, twice to <b class="txt-pink">exclude</b>, third to clear.</p>
+              <div id="genreChips" class="genre-chips"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CTA -->
+        <div class="cta-bar">
+          <button id="btnSearch" class="btn-primary">
+            <span class="btn-label">INITIATE SEARCH</span>
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+          </button>
+          <span class="shortcut-hint">Ctrl + Enter</span>
+        </div>
+      </aside>
+
+      <!-- RESULTS STAGE -->
+      <section class="results-stage">
+        <div class="results-toolbar">
+          <div class="toolbar-left">
+            <h2 id="resultsTitle" class="results-heading">RESULTS</h2>
+            <span id="resultsCount" class="count-badge hidden">0</span>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="search-inline">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="inpQuickFilter" type="text" placeholder="Filter results..." autocomplete="off" />
+            </div>
+
+            <select id="selClientSort" class="compact-select" title="Re-sort displayed results instantly">
+              <option value="default">Sort: Match</option>
+              <option value="score_desc">Score &darr;</option>
+              <option value="year_desc">Year &darr;</option>
+              <option value="year_asc">Year &uarr;</option>
+              <option value="eps_asc">Episodes &uarr;</option>
+              <option value="pop_desc">Popularity &darr;</option>
+              <option value="title_asc">Title A&ndash;Z</option>
+            </select>
+
+            <div class="view-toggle" role="group" aria-label="View layout">
+              <button id="btnViewGrid" class="view-btn active" title="Poster cards">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                  <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
+              </button>
+              <button id="btnViewList" class="view-btn" title="Compact list">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <button id="btnSpin" class="btn-outline pink" title="Pick a random anime from the results" disabled>
+              Spin
+            </button>
+
+            <div class="dropdown">
+              <button id="btnExport" class="btn-outline cyan" disabled>
+                Copy &#9662;
+              </button>
+              <div id="exportMenu" class="dropdown-menu hidden">
+                <button data-export="text">Plain Text + Links</button>
+                <button data-export="markdown">Markdown Table</button>
+                <button data-export="urls">AniList URLs Only</button>
+                <button data-export="json">JSON</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="warningsBanner" class="warnings-banner hidden"></div>
+
+        <div id="resultsContainer" class="results-container">
+          <div class="empty-state">
+            <div class="empty-orb"></div>
+            <h3>Ready to scan the AniList grid</h3>
+            <p>Enter 1&ndash;4 AniList usernames on the left and hit <b>INITIATE SEARCH</b>.</p>
+            <div class="feature-tips">
+              <span><b>Discover</b>: fresh starting points nobody has seen</span>
+              <span><b>Next Seasons</b>: instant graph scan of ready sequels</span>
+              <span><b>Shared PTW</b>: overlap from everyone's Planning lists</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DETAILS MODAL -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-wide">
+      <button class="modal-close" data-close="detailModal">&times;</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- RANDOM SPIN MODAL -->
+  <div id="spinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-spin">
+      <button class="modal-close" data-close="spinModal">&times;</button>
+      <div class="spin-header">TONIGHT'S PICK</div>
+      <div id="spinContent" class="spin-body"></div>
+      <div class="spin-actions">
+        <button id="btnSpinAgain" class="btn-primary btn-sm">Spin Again</button>
+        <a id="spinOpenLink" class="btn-outline cyan" target="_blank" rel="noopener">Open on AniList</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESETS MODAL -->
+  <div id="presetsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="modal-close" data-close="presetsModal">&times;</button>
+      <h3 class="modal-title">Saved Group Presets</h3>
+      <div class="preset-create">
+        <input id="inpPresetName" type="text" placeholder="Preset name (e.g. Movie Night)" maxlength="40" />
+        <button id="btnCreatePreset" class="btn-primary btn-sm">Save Current</button>
+      </div>
+      <div id="presetsList" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- HIDDEN ANIME MODAL -->
+  <div id="hiddenModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="modal-close" data-close="hiddenModal">&times;</button>
+      <div class="modal-title-row">
+        <h3 class="modal-title">Dismissed Anime</h3>
+        <button id="btnClearHidden" class="mini-link">Clear All</button>
+      </div>
+      <p class="modal-desc">Hidden titles won't appear in searches while "Hide dismissed titles" is enabled.</p>
+      <div id="hiddenList" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="modal-close" data-close="settingsModal">&times;</button>
+      <h3 class="modal-title">Settings</h3>
+
+      <div class="setting-group">
+        <label class="setting-label">Title Language</label>
+        <select id="setTitleLang">
+          <option value="english">English (Romaji fallback)</option>
+          <option value="romaji">Romaji (English fallback)</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">Tagline</label>
+        <input id="setTagline" type="text" maxlength="60" placeholder="Love thy Latina" />
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Count as "Already Seen"</span>
+        <p class="setting-hint">In v10, even Planning &amp; Dropped entries were treated as watched. Now you choose!</p>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" checked disabled /> Completed</label>
+          <label class="check-item"><input type="checkbox" id="setExcludeCurrent" checked /> Currently Watching</label>
+          <label class="check-item"><input type="checkbox" id="setExcludeRepeating" checked /> Repeating</label>
+          <label class="check-item"><input type="checkbox" id="setExcludePaused" /> Paused</label>
+          <label class="check-item"><input type="checkbox" id="setExcludeDropped" /> Dropped</label>
+          <label class="check-item"><input type="checkbox" id="setExcludePlanning" /> Planning</label>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="toggle-row compact">
+          <label class="switch"><input type="checkbox" id="setHideDismissed" checked /><span class="slider"></span></label>
+          <span class="toggle-label">Hide dismissed anime</span>
+        </div>
+        <div class="toggle-row compact">
+          <label class="switch"><input type="checkbox" id="setIncludeAdult" /><span class="slider"></span></label>
+          <span class="toggle-label">Include adult (18+) entries</span>
+        </div>
+      </div>
+
+      <div class="setting-footer">
+        <button id="btnClearCache" class="btn-outline pink">Clear Disk Cache</button>
+        <button id="btnSaveSettings" class="btn-primary btn-sm">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

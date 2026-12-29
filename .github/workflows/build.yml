@@ -1,0 +1,20 @@
+name: Build AniGap EXE
+
+on:
+  push:
+    branches: [ v2-overhaul ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build single-file AniGap.exe
+        shell: cmd
+        run: build.bat
+      - name: Upload AniGap.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AniGap-v2-Windows
+          path: dist/AniGap.exe
